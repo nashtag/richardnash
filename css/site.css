@@ -110,12 +110,20 @@ body {
     grid-template-columns: 170px minmax(0, 1fr);
     grid-template-areas:
         "hero hero"
-        "menu screens";
+        "menu screens"
+        "hint hint";
     gap: 10px;
     padding: 12px;
     background: var(--screen);
     border: 6px solid var(--outline);
     box-shadow: 0 0 0 6px var(--case-dark);
+}
+
+.hint {
+    grid-area: hint;
+    margin: 0;
+    text-align: center;
+    color: #6fb58a;
 }
 
 /* Scanlines */
@@ -465,7 +473,9 @@ dd {
 footer {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
+    justify-content: center;
+    width: fit-content;
+    margin-inline: auto;
     gap: 4px 20px;
     margin-top: 30px;
     padding: 2px 14px;
@@ -525,7 +535,7 @@ dialog::backdrop {
 
     .crt {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "hero" "menu" "screens";
+        grid-template-areas: "hero" "menu" "screens" "hint";
         padding: 8px;
         border-width: 4px;
     }
