@@ -4,7 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Richard Nash</title>
-    <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="preload" href="fonts/press-start-2p-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/site.css" />
     <!-- favicon -->
     <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png">
@@ -13,175 +14,128 @@
     <link rel="manifest" href="favicon/site.webmanifest">
     <link rel="mask-icon" href="favicon/safari-pinned-tab.svg" color="#5bbad5">
     <meta name="msapplication-TileColor" content="#00a300">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#3a2430">
     <!-- favicon -->
 </head>
-<body>  
-    <div class="container">
-        <main role="main" class="pb-3">
-            <div class="card about-me actually-centered">
-                <div class="card-body">
-                    <div class="container">
-                        <div class="row align-items-center flex-row-reverse">
-                            <div class="col-lg-6">
-                                <div class="about-text go-to">
-                                    <h3 style="text-align:center;">Richard Nash</h3>
-                                    <h6 style="text-align:center;">This is my personal page.</h6>
-                                    <div class="row about-list">
-                                        <div class="col-md-12">
-                                            <div class="detail-label">
-                                                Email
-                                            </div>
-                                            <div class="detail-content mb-2">
-                                                <a href="mailto:rdnashjr@gmail.com" target="_blank">rdnashjr@gmail.com</a>
-                                            </div>
-                                            <div class="detail-label">
-                                                Phone
-                                            </div>
-                                            <div class="detail-content mb-2" style="color:#007bff;">
-                                                501.303.6523
-                                            </div>
-                                            <div class="detail-label">
-                                                LinkedIn
-                                            </div>
-                                            <div class="detail-content mb-2">
-                                                <a href="https://www.linkedin.com/in/richardnash2/" target="_blank">https://www.linkedin.com/in/richardnash2/</a>
-                                            </div>
-                                            <div class="detail-label">
-                                                Past Project Examples:
-                                            </div>
-                                            <div class="detail-content mb-2">
-                                                <ul>
-                                                    <li>
-                                                        <a href="https://finsie.com" target="_blank">Finsie</a>
-                                                    </li>
-                                                    <li>
-                                                        <a href="https://auction.cosl.org" target="_blank">Arkansas Tax Delinquent Property Online Auction</a>
-                                                    </li>
-                                                    <li>
-                                                        <a href="https://aaroc.uark.edu" target="_blank">Arkansas Autism Resource & Outreach Center - Resource Guide</a>
-                                                    </li>
-                                                    <li>
-                                                        <a href="#" data-toggle="modal" data-target="#projectModal0">Arkansas Autism Partnership Database</a>
-                                                    </li>
-                                                    <li>
-                                                        <a href="#" data-toggle="modal" data-target="#projectModal3">DHS Prevention Pilot Program Database</a>
-                                                    </li>
-                                                    <li>
-                                                        <a href="#" data-toggle="modal" data-target="#projectModal1">Louisiana Property Tax Collection Portal</a>
-                                                    </li>
-                                                    <li>
-                                                        <a href="#" data-toggle="modal" data-target="#projectModal2">Healthpoint</a>
-                                                    </li>
-                                                    <li>
-                                                        <a href="https://aria.nash.love" target="_blank">My Daughter's Fun Website</a>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-lg-6">
-                                <div class="about-avatar">
-                                    <img src="img/mypixelatedavatar-removebg.png" />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+<body>
+    <canvas id="scene" aria-hidden="true"></canvas>
+
+    <main class="desk">
+        <div class="monitor">
+        <div class="crt">
+        <header class="window hero">
+            <div class="portrait">
+                <img src="img/mypixelatedavatar-removebg.png" alt="Pixel art portrait of Richard" width="230" height="230" />
             </div>
-        </main>
-    </div>
-    <!-- Project Modals -->
-    <div class="modal fade" id="projectModal0" tabindex="-1" role="dialog" aria-labelledby="projectModal1Label" aria-hidden="true" style="color: #343a40 !important;">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="projectModal0Label">Arkansas Autism Partnership Database</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <p>I developed a solution for Arkansas clinical professionals to use to document interactions with families participating in the state's Autism Partnership Program. This included a web portal for clinicians to use as well as a portal for the program administrators to use as a reporting solution and an automated process that compiles and submits the interactions to the state's Medicaid processing vendor.</p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                </div>
+            <div class="hero-text">
+                <h1>Richard Nash</h1>
+                <p class="class-line">Class: Software Developer</p>
+                <p>This is my personal page.</p>
+            </div>
+        </header>
+
+        <nav class="window menu" aria-label="Main menu">
+            <ul>
+                <li><a href="#contact">Contact</a></li>
+                <li><a href="#projects">Projects</a></li>
+                <li><a href="#resume">Resume</a></li>
+            </ul>
+        </nav>
+
+        <div class="screens">
+            <section class="window screen" id="contact" aria-labelledby="contact-title">
+                <h2 id="contact-title">Contact</h2>
+                <dl>
+                    <dt>Email</dt>
+                    <dd><a href="mailto:rdnashjr@gmail.com">rdnashjr@gmail.com</a></dd>
+                    <dt>Phone</dt>
+                    <dd><a href="tel:+15013036523">501.303.6523</a></dd>
+                    <dt>LinkedIn</dt>
+                    <dd><a href="https://www.linkedin.com/in/richardnash2/" target="_blank" rel="noopener">linkedin.com/in/richardnash2</a></dd>
+                </dl>
+            </section>
+
+            <section class="window screen" id="projects" aria-labelledby="projects-title">
+                <h2 id="projects-title">Past Project Examples</h2>
+                <ul class="choices">
+                    <li><a href="https://finsie.com" target="_blank" rel="noopener">Finsie <span class="tag">visit</span></a></li>
+                    <li><a href="https://auction.cosl.org" target="_blank" rel="noopener">Arkansas Tax Delinquent Property Online Auction <span class="tag">visit</span></a></li>
+                    <li><a href="https://aaroc.uark.edu" target="_blank" rel="noopener">Arkansas Autism Resource &amp; Outreach Center - Resource Guide <span class="tag">visit</span></a></li>
+                    <li><a href="#projectModal0" data-dialog="projectModal0">Arkansas Autism Partnership Database <span class="tag">read</span></a></li>
+                    <li><a href="#projectModal3" data-dialog="projectModal3">DHS Prevention Pilot Program Database <span class="tag">read</span></a></li>
+                    <li><a href="#projectModal1" data-dialog="projectModal1">Louisiana Property Tax Collection Portal <span class="tag">read</span></a></li>
+                    <li><a href="#projectModal2" data-dialog="projectModal2">Healthpoint <span class="tag">read</span></a></li>
+                    <li><a href="https://aria.nash.love" target="_blank" rel="noopener">My Daughter's Fun Website <span class="tag">visit</span></a></li>
+                </ul>
+            </section>
+
+            <section class="window screen" id="resume" aria-labelledby="resume-title">
+                <h2 id="resume-title">Resume</h2>
+                <p>This item is still locked. <a href="mailto:rdnashjr@gmail.com?subject=Resume%20request">Email me</a> for a copy.</p>
+                <!-- To unlock, replace the paragraph above with:
+                <p><a href="files/Resume.pdf">Download my resume (PDF)</a></p>
+                -->
+            </section>
+        </div>
+
+        </div>
+            <div class="chin">
+                <span class="knob" aria-hidden="true"></span>
+                <span class="knob" aria-hidden="true"></span>
+                <span class="grille" aria-hidden="true"></span>
+                <button type="button" id="sound" aria-pressed="false">Sound: off</button>
+                <span class="led" aria-hidden="true"></span>
             </div>
         </div>
-    </div>
-    <div class="modal fade" id="projectModal1" tabindex="-1" role="dialog" aria-labelledby="projectModal1Label" aria-hidden="true" style="color: #343a40 !important;">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="projectModal1Label">Louisiana Property Tax Collection Portal</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <p>My team and I developed a solution for Louisiana parishes to use to collect and manage the property taxes of their constituents. This included a web portal for taxpayers as well as a portal for the administrators to use as a POS and reporting solution.</p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                </div>
-            </div>
+        <div class="neck" aria-hidden="true"></div>
+        <div class="system" aria-hidden="true">
+            <span class="badge"><i></i>NASH 486 DX2</span>
+            <span class="grille"></span>
+            <span class="floppy"></span>
+            <span class="floppy small"></span>
+            <span class="readout">66</span>
+            <span class="power"></span>
         </div>
-    </div>
-    <div class="modal fade" id="projectModal2" tabindex="-1" role="dialog" aria-labelledby="projectModal2Label" aria-hidden="true" style="color: #343a40 !important;">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="projectModal2Label">Healthpoint</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <p>My team and I implemented a web frontend for a legacy EMR system that allowed external physicians access to their patient's inpatient records. This included an approval process for the external physicians, and was so well received that the internal doctors preferred using it over the legacy EMR system.</p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                </div>
-            </div>
+
+        <div class="peripherals" aria-hidden="true">
+            <canvas id="mug" width="32" height="68"></canvas>
+            <canvas id="keyboard" width="248" height="68"></canvas>
+            <canvas id="mouse" width="36" height="68"></canvas>
         </div>
-    </div>
-<!--    Prevention Pilot Program for Children & Families-->
-<!--    For Targeted Populations within Arkansas Medicaid-->
-    <div class="modal fade" id="projectModal3" tabindex="-1" role="dialog" aria-labelledby="projectModal2Label" aria-hidden="true" style="color: #343a40 !important;">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="projectModal3Label">Healthpoint</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <p>
-                        The Partners for Inclusive Communities department of the University of Arkansas was awarded a grant for the Prevention Pilot Program for Children & Families For Targeted Populations within Arkansas Medicaid. Because of my relationship with them and the success of the Autism Waiver program, I was chosen as the sole engineer, and implemented an online documentation and reporting tool. This was all developed and implemented using .Net 9 and Blazor.
-                    </p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <footer class="footer text-white">
-        <div class="container">
-            <div class="float-left">
-                &copy; <script>document.write(new Date().getFullYear())</script> - Richard D. Nash, Jr.
-            </div>
-<!--            <div class="float-right">-->
-<!--                Background image from <a href="https://www.artstation.com/pixeljeff1995">Pixel Jeff‎</a>.-->
-<!--            </div>-->
-        </div>
-    </footer>
-    <script src="lib/jquery/dist/jquery.min.js"></script>
-    <script src="lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="js/site.js" asp-append-version="true"></script>    
+
+        <footer>
+            <p class="hint">&#8593;&#8595; move &middot; Enter select &middot; Esc back</p>
+            <p>&copy; <span id="year">2026</span> Richard D. Nash, Jr.</p>
+        </footer>
+    </main>
+
+    <!-- Things on the desk; js/site.js positions them -->
+    <button type="button" id="lamp" class="prop" aria-label="Desk lamp" aria-pressed="true" hidden><canvas width="44" height="46"></canvas></button>
+    <a id="cat" class="prop" href="https://aria.nash.love" target="_blank" rel="noopener" aria-label="Sleeping cat: visit my daughter's website (opens in a new tab)" title="My daughter's website" hidden><canvas width="64" height="40"></canvas></a>
+
+    <!-- Project dialog boxes -->
+    <dialog class="window" id="projectModal0" aria-labelledby="projectModal0Label">
+        <h2 id="projectModal0Label">Arkansas Autism Partnership Database</h2>
+        <p>I developed a solution for Arkansas clinical professionals to use to document interactions with families participating in the state's Autism Partnership Program. This included a web portal for clinicians to use as well as a portal for the program administrators to use as a reporting solution and an automated process that compiles and submits the interactions to the state's Medicaid processing vendor.</p>
+        <form method="dialog"><button>Close</button></form>
+    </dialog>
+    <dialog class="window" id="projectModal1" aria-labelledby="projectModal1Label">
+        <h2 id="projectModal1Label">Louisiana Property Tax Collection Portal</h2>
+        <p>My team and I developed a solution for Louisiana parishes to use to collect and manage the property taxes of their constituents. This included a web portal for taxpayers as well as a portal for the administrators to use as a POS and reporting solution.</p>
+        <form method="dialog"><button>Close</button></form>
+    </dialog>
+    <dialog class="window" id="projectModal2" aria-labelledby="projectModal2Label">
+        <h2 id="projectModal2Label">Healthpoint</h2>
+        <p>My team and I implemented a web frontend for a legacy EMR system that allowed external physicians access to their patient's inpatient records. This included an approval process for the external physicians, and was so well received that the internal doctors preferred using it over the legacy EMR system.</p>
+        <form method="dialog"><button>Close</button></form>
+    </dialog>
+    <!-- Prevention Pilot Program for Children & Families For Targeted Populations within Arkansas Medicaid -->
+    <dialog class="window" id="projectModal3" aria-labelledby="projectModal3Label">
+        <h2 id="projectModal3Label">DHS Prevention Pilot Program Database</h2>
+        <p>The Partners for Inclusive Communities department of the University of Arkansas was awarded a grant for the Prevention Pilot Program for Children &amp; Families For Targeted Populations within Arkansas Medicaid. Because of my relationship with them and the success of the Autism Waiver program, I was chosen as the sole engineer, and implemented an online documentation and reporting tool. This was all developed and implemented using .Net 9 and Blazor.</p>
+        <form method="dialog"><button>Close</button></form>
+    </dialog>
+
+    <script src="js/site.js"></script>
 </body>
 </html>
