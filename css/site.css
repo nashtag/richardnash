@@ -40,7 +40,8 @@ body {
     font: 21px/1.2 "VT323", monospace;
 }
 
-#scene {
+#scene,
+#life {
     position: absolute;
     top: 0;
     left: 0;
@@ -510,8 +511,24 @@ dialog.window button {
     border-color: var(--frame);
 }
 
-#secret {
+/* A carved wooden sign, with a nail in each corner */
+dialog#secret {
     text-align: center;
+    border: 12px solid;
+    border-color: #bd8650 #7c4f2c #5c3a22 #9a6638;
+    box-shadow: 0 0 0 4px var(--outline), inset 0 0 0 4px #3b2418;
+    background:
+        linear-gradient(#e8bd66, #e8bd66) 10px 10px,
+        linear-gradient(#e8bd66, #e8bd66) calc(100% - 10px) 10px,
+        linear-gradient(#e8bd66, #e8bd66) 10px calc(100% - 10px),
+        linear-gradient(#e8bd66, #e8bd66) calc(100% - 10px) calc(100% - 10px),
+        var(--screen);
+    background-size: 6px 6px, 6px 6px, 6px 6px, 6px 6px, auto;
+    background-repeat: no-repeat;
+}
+
+#secret button {
+    border-color: #9a6638;
 }
 
 #secret h2 {

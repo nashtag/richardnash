@@ -151,6 +151,12 @@
 
     function unlockSecret() {
         if (document.querySelector('dialog[open]')) return;
+        // the valley stays until the page is reloaded; it arrives in daylight
+        secretMode = true;
+        lampOn = true;
+        lampButton.setAttribute('aria-pressed', 'true');
+        drawLamp();
+        drawStudy();
         secret.showModal();
         clearTimeout(secretTimer);
         secretTimer = setTimeout(function () { secret.close(); }, 5000);
@@ -358,7 +364,6 @@
         for (var t = 9; t < w - 9; t += 21) {
             for (var i = 0; i < 6; i++) rect(ctx, '#173a35', x + t - i - 1, y + h - 40 + i * 5, i * 2 + 3, 5);
         }
-        for (var n = 0; n < w * h / 110; n++) rect(ctx, '#ffffff', x + random(w), y + random(h), 1, 1);
         rect(ctx, '#9a6638', x + w / 2 - 1, y, 3, h);
         rect(ctx, '#9a6638', x, y + h / 2 - 1, w, 3);
         box(ctx, '#bd8650', x - 6, y + h + 4, w + 12, 4);
@@ -544,6 +549,228 @@
         el.style.top = y + 'px';
     }
 
+    // ----- Secret mode: the study walls give way to a fantasy valley -----
+    var secretMode = false;
+
+    // Fills everything below a rolling line, with a lit edge along the top
+    function ridge(color, crest, w, h, height) {
+        for (var x = 0; x < w; x++) {
+            var y = Math.round(height(x));
+            rect(ctx, color, x, y, 1, h - y);
+            rect(ctx, crest, x, y, 1, 2);
+        }
+    }
+
+    function pine(x, y, size, leaf, trunk) {
+        rect(ctx, trunk, x, y - 2, 2, 3);
+        for (var i = 0; i < size; i++) {
+            var half = Math.floor(i / 2) % 3 + Math.floor(i / 4) + 1;
+            rect(ctx, leaf, x + 1 - half, y - size - 2 + i, half * 2, 1);
+        }
+    }
+
+    // Pointed peaks with a shaded face and snow on top
+    function mountains(w, h, horizon, day) {
+        var rock = day ? '#7f97c2' : '#232b55';
+        var shade = day ? '#67809f' : '#1b2145';
+        var snow = day ? '#f4f8ff' : '#8d9ac8';
+        var snowShade = day ? '#cdd9ee' : '#66739f';
+        var heights = [30, 22, 34, 26, 37, 24];
+        var peaks = [];
+        for (var p = 0; p * 26 < w + 26; p++) {
+            peaks.push({ x: p * 26 + 4 + (p % 3) * 3, y: horizon - heights[p % heights.length] });
+        }
+        for (var x = 0; x < w; x++) {
+            var top = horizon + 4;
+            var peak = null;
+            peaks.forEach(function (pk) {
+                // the little steps keep the slopes from looking ruled
+                var y = pk.y + Math.abs(x - pk.x) * 1.15 + (Math.abs(x - pk.x) > 1 ? (x * 7 % 5 === 0 ? 1 : 0) : 0);
+                if (y < top) { top = y; peak = pk; }
+            });
+            top = Math.round(top);
+            var lee = peak && x > peak.x;
+            rect(ctx, lee ? shade : rock, x, top, 1, h - top);
+            if (peak) {
+                var snowLine = peak.y + 8 + (x % 4 < 2 ? 2 : 0);
+                if (top < snowLine) rect(ctx, lee ? snowShade : snow, x, top, 1, snowLine - top);
+            }
+        }
+    }
+
+    function castle(x, y, day) {
+        var stone = day ? '#b9bfd1' : '#3d4468';
+        var shade = day ? '#8f97b0' : '#2b3152';
+        var roof = day ? '#b0485a' : '#4d2b4f';
+        var pane = day ? '#4a5070' : '#ffd36b';
+
+        function tower(tx, width, height) {
+            box(ctx, stone, tx, y - height, width, height);
+            rect(ctx, shade, tx + width - 1, y - height, 1, height);
+            // pointed roof with a flag
+            for (var i = 0; i * 2 < width; i++) rect(ctx, roof, tx + Math.floor(width / 2) - i, y - height - Math.ceil(width / 2) - 1 + i, i * 2 + 1, 1);
+            rect(ctx, OUTLINE, tx + Math.floor(width / 2), y - height - width + 0, 1, 3);
+            rect(ctx, '#f2d45c', tx + Math.floor(width / 2) + 1, y - height - width, 3, 2);
+            rect(ctx, pane, tx + Math.floor(width / 2), y - height + 3, 1, 2);
+        }
+
+        // curtain wall with battlements
+        box(ctx, stone, x - 7, y - 5, 15, 5);
+        for (var m = x - 7; m < x + 8; m += 3) rect(ctx, stone, m, y - 7, 1, 2);
+        tower(x - 9, 5, 9);
+        tower(x + 5, 5, 9);
+        tower(x - 3, 7, 13);
+        rect(ctx, OUTLINE, x - 1, y - 4, 3, 4);
+        rect(ctx, pane, x, y - 3, 1, 3);
+    }
+
+    function drawValley(w, h, back, side, day) {
+        var horizon = Math.round(back * 0.58);
+        var i, x;
+
+        // sky, in bands from the top down
+        var sky = day ? ['#5aa7e8', '#74b9ee', '#93ccf2', '#b8e0f4', '#dcf0ee']
+                      : ['#0d1233', '#141a42', '#1d2552', '#283262', '#354272'];
+        sky.forEach(function (color, n) {
+            rect(ctx, color, 0, Math.round(horizon * n / 5), w, h);
+        });
+
+        var orbX = w - Math.round(Math.max(side, 30) / 2);
+        if (day) {
+            disc('rgba(255, 236, 150, .35)', orbX, 18, 12);
+            disc('#ffe57a', orbX, 18, 8);
+        } else {
+            for (i = 0; i < w * horizon / 90; i++) rect(ctx, random(4) ? '#aab4e0' : '#ffffff', random(w), random(horizon), 1, 1);
+            disc('rgba(220, 230, 255, .15)', orbX, 18, 13);
+            disc('#f4efd0', orbX, 18, 8);
+            disc('#d9d3b2', orbX - 3, 16, 2);
+            disc('#d9d3b2', orbX + 2, 21, 1);
+        }
+
+        // far mountains, then the hill the castle stands on
+        mountains(w, h, horizon, day);
+        var castleX = Math.round(Math.max(side, 40) / 2) + 1;
+        var hill = function (px) {
+            // a flat top wide enough for the whole castle, then gentle slopes
+            var d = Math.max(0, Math.abs(px - castleX) - 15) / 30;
+            return horizon + 6 - 18 * Math.exp(-d * d) - Math.sin(px / 19) * 3;
+        };
+        ridge(day ? '#5f9c6b' : '#1c3b45', day ? '#7ab57f' : '#27505a', w, h, hill);
+        castle(castleX, Math.round(hill(castleX)) + 1, day);
+
+        // the valley floor
+        ridge(day ? '#6fbf55' : '#1f4a3c', day ? '#96d66e' : '#2c6150', w, h, function (px) {
+            return horizon + 14 + Math.sin(px / 31 + 2) * 5;
+        });
+
+        // a river winding down from the hills on the right
+        var riverX = w - Math.round(Math.max(side, 30) * 0.6);
+        for (var y = horizon + 18; y < h; y++) {
+            var depth = y - horizon - 18;
+            var mid = riverX + Math.round(Math.sin(depth / 9) * (4 + depth / 6));
+            var wide = 3 + Math.round(depth / 4);
+            rect(ctx, day ? '#5bb8e8' : '#2a4a7a', mid - wide / 2, y, wide, 1);
+            if (random(4) === 0) rect(ctx, day ? '#d6f2ff' : '#8fb0e8', mid - wide / 4, y, 3, 1);
+        }
+
+        // woods, tufts and flowers
+        var leaf = day ? '#2f7a45' : '#122c2e';
+        var trunk = day ? '#6e4526' : '#241a1c';
+        [[0.08, 30, 17], [0.2, 36, 13], [0.82, 33, 15], [0.93, 24, 19], [0.04, 56, 22], [0.96, 60, 24]].forEach(function (t) {
+            var tx = t[0] < 0.5 ? Math.round(t[0] * 2 * Math.max(side, 30)) : Math.round(w - (1 - t[0]) * 2 * Math.max(side, 30));
+            pine(tx, horizon + t[1], t[2], leaf, trunk);
+        });
+        for (i = 0; i < w * (h - horizon) / 70; i++) {
+            x = random(w);
+            var gy = horizon + 24 + random(Math.max(1, h - horizon - 24));
+            if (random(5)) rect(ctx, day ? '#57a843' : '#173a30', x, gy, 1, 2);
+            else rect(ctx, day ? ['#ffffff', '#ffd24a', '#f27ba5'][random(3)] : '#7d8ac0', x, gy, 1, 1);
+        }
+    }
+
+    // ----- Life outside: snow past the study window; clouds, birds and fireflies in the valley -----
+    var life = document.getElementById('life');
+    var lifeCtx = life.getContext('2d');
+    var lifeBack = 0; // where the desk begins, so nothing flies across it
+    var lifeTimer;
+    var pane = null; // the window glass, when there is room to show it
+    var tick = 0;
+
+    // Moves steadily to the right and comes round again from the left
+    function wrap(start, speed, span) {
+        return Math.round((start + tick * speed) % (span + 40)) - 20;
+    }
+
+    function drawSnow() {
+        var x0 = Math.round(pane.x), y0 = Math.round(pane.y), w = pane.w, h = pane.h;
+        var barX = Math.round(pane.x + w / 2 - 1), barY = Math.round(pane.y + h / 2 - 1);
+        var flakes = Math.round(w * h / 170);
+        for (var i = 0; i < flakes; i++) {
+            // a few nearer flakes are bigger and fall faster than the rest
+            var near = i % 6 === 0;
+            var size = near ? 2 : 1;
+            var speed = near ? 0.4 : 0.14 + (i % 4) * 0.04;
+            var x = x0 + Math.round((i * 37) % (w - size) + Math.sin(tick / 24 + i) * 2);
+            var y = y0 + Math.floor(((i * 53) % h + tick * speed) % (h - size + 1));
+            x = Math.min(x0 + w - size, Math.max(x0, x));
+            // flakes pass behind the window bars
+            if ((x + size > barX && x < barX + 3) || (y + size > barY && y < barY + 3)) continue;
+            rect(lifeCtx, lampOn ? '#ffffff' : '#8d93ad', x, y, size, size);
+        }
+    }
+
+    function drawLife() {
+        var w = life.width;
+        lifeCtx.clearRect(0, 0, w, life.height);
+        if (!secretMode) {
+            if (pane) drawSnow();
+            return;
+        }
+
+        if (lampOn) {
+            [[0.06, 10, 0.12], [0.3, 4, 0.08], [0.55, 17, 0.1], [0.76, 7, 0.14], [0.93, 28, 0.09]].forEach(function (c) {
+                var x = wrap(c[0] * w, c[2], w);
+                rect(lifeCtx, '#ffffff', x, c[1], 18, 4);
+                rect(lifeCtx, '#ffffff', x + 4, c[1] - 3, 9, 3);
+                rect(lifeCtx, '#e3f1fa', x + 2, c[1] + 4, 16, 1);
+            });
+            // a small flock, wings beating out of step with each other
+            [[0, 0], [-7, 4], [-12, -2], [-20, 3]].forEach(function (b, n) {
+                var x = wrap(w * 0.04 + b[0], 0.55, w);
+                var y = 24 + b[1] + Math.round(Math.sin((tick + n * 9) / 11) * 2);
+                var lift = Math.floor((tick + n) / 3) % 2 ? -1 : 1;
+                rect(lifeCtx, '#2b3152', x, y, 1, 1);
+                [1, 2].forEach(function (d) {
+                    rect(lifeCtx, '#2b3152', x - d, y + lift * d, 1, 1);
+                    rect(lifeCtx, '#2b3152', x + d, y + lift * d, 1, 1);
+                });
+            });
+        } else {
+            var top = Math.round(lifeBack * 0.5);
+            var height = Math.max(8, lifeBack - top - 6);
+            var reach = Math.max(30, Math.round(w * 0.27));
+            for (var i = 0; i < 28; i++) {
+                // half on each side of the computer, each wandering on its own loop
+                var home = (i * 37) % reach;
+                if (i % 2) home = w - reach + home;
+                var x = Math.round(home + Math.sin(tick / (17 + i % 5) + i) * 7);
+                var y = Math.round(top + (i * 53) % height + Math.cos(tick / (13 + i % 7) + i * 2) * 4);
+                var bright = Math.sin(tick / 6 + i * 1.7);
+                if (bright < -0.3) continue;
+                if (bright > 0.4) rect(lifeCtx, 'rgba(220, 255, 120, .25)', x - 1, y - 1, 3, 3);
+                rect(lifeCtx, bright > 0.4 ? '#f4ff9a' : '#a9c45a', x, y, 1, 1);
+            }
+        }
+    }
+
+    function startLife() {
+        if (lifeTimer || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        lifeTimer = setInterval(function () {
+            tick++;
+            drawLife();
+        }, 100);
+    }
+
     function drawStudy() {
         var page = document.body.offsetHeight;
         var w = scene.width = Math.ceil(document.documentElement.clientWidth / SCALE);
@@ -551,6 +778,10 @@
         scene.style.width = w * SCALE + 'px';
         scene.style.height = h * SCALE + 'px';
         seed = 1986;
+        life.width = w;
+        life.height = h;
+        life.style.width = scene.style.width;
+        life.style.height = scene.style.height;
 
         function art(px) { return Math.round(px / SCALE); }
         var system = document.querySelector('.system').getBoundingClientRect();
@@ -560,36 +791,61 @@
         var computer = art(system.width);
         var side = Math.floor((w - computer) / 2); // room either side of the computer
         var floor = h - 4;
+        lifeBack = back;
+        pane = null;
 
-        // wallpaper and floorboards
-        rect(ctx, '#3f4a3c', 0, 0, w, h);
-        for (var x = 5; x < w; x += 18) {
-            rect(ctx, '#465242', x, 0, 6, h);
-            for (var y = 8; y < h; y += 18) rect(ctx, '#5d6752', x + 2, y, 2, 2);
-        }
-        rect(ctx, '#4a2d1c', 0, front + 24, w, h - front - 24);
-        for (y = front + 24, x = 0; y < h; y += 8, x += 31) {
-            rect(ctx, '#321d12', 0, y, w, 1);
-            for (var px = x % 63; px < w; px += 63) rect(ctx, '#321d12', px, y, 1, 8);
-        }
+        if (secretMode) {
+            drawValley(w, h, back, side, lampOn);
+        } else {
+            // wallpaper and floorboards
+            rect(ctx, '#3f4a3c', 0, 0, w, h);
+            for (var x = 5; x < w; x += 18) {
+                rect(ctx, '#465242', x, 0, 6, h);
+                for (var y = 8; y < h; y += 18) rect(ctx, '#5d6752', x + 2, y, 2, 2);
+            }
+            rect(ctx, '#4a2d1c', 0, front + 24, w, h - front - 24);
+            for (y = front + 24, x = 0; y < h; y += 8, x += 31) {
+                rect(ctx, '#321d12', 0, y, w, 1);
+                for (var px = x % 63; px < w; px += 63) rect(ctx, '#321d12', px, y, 1, 8);
+            }
 
-        // across the room: a tall bookcase on the left, a big window on the right
-        if (side > 24) {
-            var shelves = Math.min(side - 6, 72);
-            bookcase(Math.round((side - shelves) / 2) - 1, -8, shelves, floor + 8);
-            var glass = Math.min(side - 26, 64);
-            if (glass > 16) snowyWindow(w - Math.round(side / 2) - Math.round(glass / 2), 14, glass, Math.max(40, back - 36));
+            // across the room: a tall bookcase on the left, a big window on the right
+            if (side > 24) {
+                var shelves = Math.min(side - 6, 72);
+                bookcase(Math.round((side - shelves) / 2) - 1, -8, shelves, floor + 8);
+                var glass = Math.min(side - 26, 64);
+                if (glass > 16) {
+                    pane = { x: w - Math.round(side / 2) - Math.round(glass / 2), y: 14, w: glass, h: Math.max(40, back - 36) };
+                    snowyWindow(pane.x, pane.y, pane.w, pane.h);
+                }
+            }
         }
 
         // the desk, and what lives on it beside the computer
         var deskW = Math.min(w - 8, computer + 190);
         var deskX = Math.round((w - deskW) / 2);
+        // In the valley the desk is drawn apart, so night can dim it without dimming the sky twice
+        var scenery = ctx;
+        if (secretMode) {
+            var layer = document.createElement('canvas');
+            layer.width = w;
+            layer.height = h;
+            ctx = layer.getContext('2d');
+        }
         deskFront(deskX, front, deskW, floor);
         deskTop(deskX, back, front, deskW);
         rect(ctx, 'rgba(30, 15, 8, .35)', w / 2 - computer / 2 - 3, back + 6, computer + 6, 3);
 
         // lights out: dim the room, though the screen keeps glowing
-        if (!lampOn) rect(ctx, 'rgba(8, 10, 30, .55)', 0, 0, w, h);
+        if (!lampOn) {
+            ctx.globalCompositeOperation = secretMode ? 'source-atop' : 'source-over';
+            rect(ctx, 'rgba(8, 10, 30, .55)', 0, 0, w, h);
+            ctx.globalCompositeOperation = 'source-over';
+        }
+        if (secretMode) {
+            scenery.drawImage(ctx.canvas, 0, 0);
+            ctx = scenery;
+        }
         lampButton.style.filter = cat.style.filter = lampOn ? '' : 'brightness(.6)';
         lampButton.hidden = cat.hidden = true;
 
@@ -599,15 +855,17 @@
             var right = Math.round(w / 2 + computer / 2 + room / 2);
             // lamp: 44x46 art pixels at 4x; cat: 64x40 at 3x
             var lampX = (right + 6) * SCALE, lampY = rest * SCALE;
-            if (lampOn) glow(right + 6, rest - 20, 30);
+            if (lampOn && !secretMode) glow(right + 6, rest - 20, 30); // daylight needs no glow
             place(lampButton, lampX - 88, lampY - 180);
             place(cat, (right - 7) * SCALE - 96, (front - 2) * SCALE - 120);
         }
+        drawLife();
     }
 
     drawLamp();
     drawCat();
     drawStudy();
+    startLife();
     window.addEventListener('resize', drawStudy);
     window.addEventListener('load', drawStudy);
     if (window.ResizeObserver) new ResizeObserver(drawStudy).observe(document.querySelector('.desk'));
