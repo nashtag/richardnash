@@ -530,12 +530,10 @@
     }
 
     function deskFront(x, front, w, floor) {
-        // legs
-        [x + 4, x + w - 12].forEach(function (lx) { box(ctx, '#5c3a22', lx, front + 4, 8, floor - front - 4); });
-        // apron and drawer pulls
-        box(ctx, '#7c4f2c', x + 2, front + 5, w - 4, 16);
-        box(ctx, '#d8a84e', x + w * 0.15, front + 11, 10, 3);
-        box(ctx, '#d8a84e', x + w * 0.85 - 10, front + 11, 10, 3);
+        // the front runs off the bottom of the page, so the desk never looks like it floats
+        box(ctx, '#7c4f2c', x + 2, front + 5, w - 4, floor - front);
+        if (floor - front >= 7) box(ctx, '#d8a84e', x + w * 0.15, front + 6, 10, 3);
+        if (floor - front >= 7) box(ctx, '#d8a84e', x + w * 0.85 - 10, front + 6, 10, 3);
         // the thick front edge of the top
         box(ctx, '#bd8650', x, front, w, 5);
         rect(ctx, '#8a5a31', x, front + 3, w, 2);
