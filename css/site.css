@@ -51,7 +51,7 @@ body {
 .desk {
     width: min(100%, 700px);
     margin: auto;
-    padding-bottom: 0;
+    padding-bottom: 56px; /* leaves the front of the desk in view */
 }
 
 .prop {
@@ -117,13 +117,6 @@ body {
     background: var(--screen);
     border: 6px solid var(--outline);
     box-shadow: 0 0 0 6px var(--case-dark);
-}
-
-.hint {
-    grid-area: hint;
-    margin: 0;
-    text-align: center;
-    color: #6fb58a;
 }
 
 /* Scanlines */
@@ -470,21 +463,23 @@ dd {
 .tag::before { content: "["; }
 .tag::after { content: "]"; }
 
+/* The screen's status line: key hints on the left, copyright on the right */
 footer {
+    grid-area: hint;
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    width: fit-content;
-    margin-inline: auto;
+    justify-content: space-between;
     gap: 4px 20px;
-    margin-top: 30px;
-    padding: 2px 14px;
-    color: #fff;
-    background: #1b1a22;
+    padding: 0 6px;
+    color: #6fb58a;
 }
 
 footer p {
     margin: 0;
+}
+
+footer p:last-child {
+    margin-left: auto;
 }
 
 button {
@@ -525,10 +520,6 @@ dialog::backdrop {
         padding-inline: 10px;
     }
 
-    footer {
-        margin-top: 36px;
-    }
-
     .monitor {
         padding: 12px 12px 0;
     }
@@ -563,6 +554,14 @@ dialog::backdrop {
 
     .hint {
         display: none;
+    }
+
+    footer {
+        justify-content: center;
+    }
+
+    footer p:last-child {
+        margin-left: 0;
     }
 
     .system {
@@ -605,7 +604,7 @@ dialog::backdrop {
     dd { margin-bottom: 4px; font-size: 22px; }
     .chin { padding-block: 3px; }
     .system { height: 34px; }
-    footer { margin-top: 26px; }
+    .desk { padding-bottom: 50px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
