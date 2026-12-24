@@ -4,14 +4,14 @@
     var menuLinks = Array.prototype.slice.call(document.querySelectorAll('.menu a'));
     var screens = Array.prototype.slice.call(document.querySelectorAll('.screen'));
     var soundButton = document.getElementById('sound');
-    var soundOn = false;
+    var soundOn = true;
     var audio;
 
     document.getElementById('year').textContent = new Date().getFullYear();
 
-    // ---------- Menu blips (off until the visitor turns them on) ----------
+    // ---------- Menu blips (on until the visitor turns them off) ----------
     function blip(freq) {
-        if (!soundOn) return;
+        if (!soundOn || !wakeAudio()) return;
         var osc = audio.createOscillator();
         var gain = audio.createGain();
         osc.type = 'square';
@@ -35,7 +35,7 @@
 
     // A switch click: two very short bursts of fading noise, one down and one back
     function switchClick() {
-        if (!soundOn) return;
+        if (!soundOn || !wakeAudio()) return;
         [0, 0.07].forEach(function (delay, n) {
             var buffer = audio.createBuffer(1, Math.floor(audio.sampleRate * 0.018), audio.sampleRate);
             var data = buffer.getChannelData(0);
@@ -51,7 +51,6 @@
     }
 
     soundButton.addEventListener('click', function () {
-        if (!wakeAudio()) return;
         soundOn = !soundOn;
         soundButton.setAttribute('aria-pressed', String(soundOn));
         soundButton.textContent = 'Sound: ' + (soundOn ? 'on' : 'off');
@@ -139,6 +138,39 @@
             e.preventDefault();
             document.querySelector('.menu a[aria-current="true"]').focus();
             blip(330);
+        }
+    });
+
+    // ---------- Konami code: up up down down left right left right B A ----------
+    var konami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'KeyB', 'KeyA'];
+    var recentKeys = [];
+    var secret = document.getElementById('secret');
+    var secretSound = new Audio('files/sounds/ringtones-zelda-1.mp3');
+    var secretTimer;
+    secretSound.preload = 'none';
+
+    function unlockSecret() {
+        if (document.querySelector('dialog[open]')) return;
+        secret.showModal();
+        clearTimeout(secretTimer);
+        secretTimer = setTimeout(function () { secret.close(); }, 5000);
+        if (!soundOn) return;
+        secretSound.currentTime = 0;
+        var playing = secretSound.play();
+        if (playing) playing.catch(function () {});
+    }
+    secret.addEventListener('close', function () {
+        clearTimeout(secretTimer);
+        secretSound.pause();
+    });
+
+    // Compare the last ten keys, so an extra Up at the start doesn't spoil the code
+    document.addEventListener('keydown', function (e) {
+        if (e.repeat) return;
+        recentKeys = recentKeys.concat(e.code).slice(-konami.length);
+        if (recentKeys.join() === konami.join()) {
+            recentKeys = [];
+            unlockSecret();
         }
     });
 

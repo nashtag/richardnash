@@ -510,6 +510,29 @@ dialog.window button {
     border-color: var(--frame);
 }
 
+#secret {
+    text-align: center;
+}
+
+#secret h2 {
+    font-size: 18px;
+    line-height: 1.7;
+}
+
+#secret form {
+    text-align: center;
+}
+
+.secret-stars {
+    color: var(--gold);
+    font-size: 34px;
+    animation: blink .8s steps(2) infinite;
+}
+
+@keyframes blink {
+    50% { opacity: .25; }
+}
+
 dialog::backdrop {
     background: rgba(5, 8, 12, .7);
 }
