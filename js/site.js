@@ -55,6 +55,15 @@
         soundButton.setAttribute('aria-pressed', String(soundOn));
         soundButton.textContent = 'Sound: ' + (soundOn ? 'on' : 'off');
         blip(880);
+        // Sound also covers the valley music, and a jingle that is still playing
+        if (!soundOn) {
+            if (!secretSound.paused) musicDue = true;
+            secretSound.pause();
+            valleyMusic.pause();
+        } else if (musicDue) {
+            valleyMusic.muted = false;
+            playQuietly(valleyMusic);
+        }
     });
 
     // ---------- Screens ----------
@@ -148,6 +157,22 @@
     var secretSound = new Audio('files/sounds/ringtones-zelda-1.mp3');
     var secretTimer;
     secretSound.preload = 'none';
+    // background music for the valley, which starts when the jingle is over
+    var valleyMusic = new Audio('files/sounds/hyrule-field-morning.mp3');
+    var musicDue = false;
+    valleyMusic.preload = 'none';
+    valleyMusic.loop = true;
+    valleyMusic.volume = 0.35;
+
+    function playQuietly(sound) {
+        var playing = sound.play();
+        if (playing) playing.catch(function () {}); // blocked or missing sound is not an error worth showing
+    }
+
+    secretSound.addEventListener('ended', function () {
+        musicDue = true;
+        if (soundOn) playQuietly(valleyMusic);
+    });
 
     function unlockSecret() {
         if (document.querySelector('dialog[open]')) return;
@@ -160,14 +185,25 @@
         secret.showModal();
         clearTimeout(secretTimer);
         secretTimer = setTimeout(function () { secret.close(); }, 5000);
-        if (!soundOn) return;
+        valleyMusic.pause();
+        if (!soundOn) {
+            musicDue = true; // it will start if Sound is switched on
+            return;
+        }
+        musicDue = false;
+        // Safari only lets a sound start later if it was first touched by a key press
+        valleyMusic.muted = true;
+        var primed = valleyMusic.play();
+        if (primed) primed.then(function () {
+            if (!musicDue) valleyMusic.pause();
+            valleyMusic.currentTime = 0;
+            valleyMusic.muted = false;
+        }, function () { valleyMusic.muted = false; });
         secretSound.currentTime = 0;
-        var playing = secretSound.play();
-        if (playing) playing.catch(function () {});
+        playQuietly(secretSound);
     }
     secret.addEventListener('close', function () {
         clearTimeout(secretTimer);
-        secretSound.pause();
     });
 
     // Compare the last ten keys, so an extra Up at the start doesn't spoil the code
@@ -352,18 +388,86 @@
         }
     }
 
-    function snowyWindow(x, y, w, h) {
-        box(ctx, '#9a6638', x - 4, y - 4, w + 8, h + 8);
-        box(ctx, '#1d2b55', x, y, w, h);
-        rect(ctx, '#2b3f70', x, y + h * 0.55, w, h * 0.45);
-        disc('#f4efd0', Math.round(x + w * 0.72), Math.round(y + h * 0.18), 7);
+    // ----- What is outside the window: set by the visitor's date and clock -----
+    // To preview, add for example ?season=fall&time=dusk to the address
+    var query = new URLSearchParams(location.search);
+
+    function outdoors() {
+        var now = new Date();
+        var day = (now.getMonth() + 1) * 100 + now.getDate(); // March 15 is 315
+        var season = day >= 1201 || day < 315 ? 'winter' : day < 701 ? 'spring' : day < 921 ? 'summer' : 'fall';
+        if (/^(winter|spring|summer|fall)$/.test(query.get('season'))) season = query.get('season');
+
+        var sun = { winter: [7, 17], spring: [6.5, 19.5], summer: [6, 20], fall: [7, 18.5] }[season];
+        var hour = now.getHours() + now.getMinutes() / 60;
+        var time = hour < sun[0] - 0.5 || hour >= sun[1] + 0.75 ? 'night'
+            : hour < sun[0] + 1.25 ? 'dawn'
+            : hour < sun[1] - 0.75 ? 'day' : 'dusk';
+        if (/^(dawn|day|dusk|night)$/.test(query.get('time'))) time = query.get('time');
+        return { season: season, time: time };
+    }
+
+    function windowView(x, y, w, h) {
+        var view = outdoors();
+        var season = view.season, time = view.time;
+        var dark = time === 'night';
+        // upper sky, lower sky
+        var sky = {
+            dawn: ['#7d86c4', '#f2b8a0'],
+            day: ['#69b4ea', '#aedcf2'],
+            dusk: ['#4b4380', '#e8895a'],
+            night: ['#1d2b55', '#2b3f70']
+        }[time];
+        if (season === 'fall' && time === 'day') sky = ['#8b9bb0', '#bcc6d0'];
+        box(ctx, sky[0], x, y, w, h);
+        rect(ctx, sky[1], x, y + h * 0.55, w, h * 0.45);
+        rect(ctx, sky[1], x, y + h * 0.5, w, 1);
+
+        var orbX = Math.round(x + w * 0.72);
+        if (dark) {
+            disc('#f4efd0', orbX, Math.round(y + h * 0.18), 7);
+            if (season !== 'winter') for (var n = 0; n < 24; n++) rect(ctx, '#aab4e0', x + random(w), y + random(Math.round(h * 0.5)), 1, 1);
+        } else if (!(season === 'fall' && time === 'day')) {
+            var sunY = Math.round(y + h * (time === 'day' ? 0.18 : 0.42));
+            disc('rgba(255, 230, 150, .35)', orbX, sunY, season === 'summer' ? 11 : 9);
+            disc(time === 'day' ? '#ffe57a' : '#ffc06a', orbX, sunY, 6);
+        }
+
+        // ground colour, its lit crest, and the leaves on the trees
+        var land = {
+            winter: ['#dfe8f4', '#ffffff'],
+            spring: ['#6fbf55', '#96d66e'],
+            summer: ['#4f9a3f', '#72bd55'],
+            fall: ['#a98a43', '#c9a852']
+        }[season];
         for (var px = 0; px < w; px++) {
             var hill = Math.round(14 + Math.sin(px / 12) * 6);
-            rect(ctx, '#dfe8f4', x + px, y + h - hill, 1, hill);
+            rect(ctx, land[0], x + px, y + h - hill, 1, hill);
+            rect(ctx, land[1], x + px, y + h - hill, 1, 2);
         }
-        for (var t = 9; t < w - 9; t += 21) {
-            for (var i = 0; i < 6; i++) rect(ctx, '#173a35', x + t - i - 1, y + h - 40 + i * 5, i * 2 + 3, 5);
+        var spot = 0;
+        for (var at = 9; at < w - 9; at += 21, spot++) {
+            // a tree that would stand behind the upright bar steps to one side of it
+            var fromBar = at + 1 - w / 2;
+            var t = Math.abs(fromBar) < 8 ? Math.round(w / 2 + (fromBar < 0 ? -10 : 8)) : at;
+            if (season === 'winter') {
+                for (var i = 0; i < 6; i++) rect(ctx, '#173a35', x + t - i - 1, y + h - 40 + i * 5, i * 2 + 3, 5);
+                continue;
+            }
+            var leaves = {
+                spring: spot % 2 ? ['#f2a7c3', '#ffd3e2'] : ['#6fbf55', '#a5e07e'],
+                summer: ['#2f7a45', '#4c9a58'],
+                fall: [['#c4532f', '#e8793f'], ['#d8932f', '#f2b94a'], ['#9c3b2e', '#c4532f']][spot % 3]
+            }[season];
+            var top = y + h - 30 - (spot % 2) * 4;
+            rect(ctx, '#5c3a22', x + t, top, 3, y + h - 6 - top);
+            disc(leaves[0], x + t + 1, top, 8);
+            disc(leaves[0], x + t - 4, top + 5, 5);
+            disc(leaves[0], x + t + 6, top + 5, 5);
+            disc(leaves[1], x + t - 1, top - 3, 3);
         }
+        if (dark || time === 'dusk') rect(ctx, dark ? 'rgba(12, 18, 50, .45)' : 'rgba(70, 30, 60, .2)', x, y + h - 42, w, 42);
+        if (season === 'winter' && dark) rect(ctx, 'rgba(220, 230, 250, .3)', x, y + h - 9, w, 9);
         rect(ctx, '#9a6638', x + w / 2 - 1, y, 3, h);
         rect(ctx, '#9a6638', x, y + h / 2 - 1, w, 3);
         box(ctx, '#bd8650', x - 6, y + h + 4, w + 12, 4);
@@ -699,29 +803,86 @@
         return Math.round((start + tick * speed) % (span + 40)) - 20;
     }
 
-    function drawSnow() {
+    // a fixed but patternless number from 0 to 1 for each flake or leaf and trait
+    function scatter(i, trait) {
+        var v = Math.sin(i * 12.9898 + trait * 78.233) * 43758.5453;
+        return v - Math.floor(v);
+    }
+
+    // Everything moving outside the window, seen through its four panes
+    function drawWeather() {
+        var view = outdoors();
+        var season = view.season, time = view.time;
+        var dark = time === 'night';
         var x0 = Math.round(pane.x), y0 = Math.round(pane.y), w = pane.w, h = pane.h;
         var barX = Math.round(pane.x + w / 2 - 1), barY = Math.round(pane.y + h / 2 - 1);
-        var flakes = Math.round(w * h / 170);
-        for (var i = 0; i < flakes; i++) {
-            // a few nearer flakes are bigger and fall faster than the rest
-            var near = i % 6 === 0;
-            var size = near ? 2 : 1;
-            var speed = near ? 0.4 : 0.14 + (i % 4) * 0.04;
-            var x = x0 + Math.round((i * 37) % (w - size) + Math.sin(tick / 24 + i) * 2);
-            var y = y0 + Math.floor(((i * 53) % h + tick * speed) % (h - size + 1));
-            x = Math.min(x0 + w - size, Math.max(x0, x));
-            // flakes pass behind the window bars
-            if ((x + size > barX && x < barX + 3) || (y + size > barY && y < barY + 3)) continue;
-            rect(lifeCtx, lampOn ? '#ffffff' : '#8d93ad', x, y, size, size);
+
+        lifeCtx.save();
+        lifeCtx.beginPath();
+        [[x0, barX], [barX + 3, x0 + w]].forEach(function (across) {
+            [[y0, barY], [barY + 3, y0 + h]].forEach(function (down) {
+                lifeCtx.rect(across[0], down[0], across[1] - across[0], down[1] - down[0]);
+            });
+        });
+        lifeCtx.clip();
+
+        if (season === 'spring' || season === 'fall') {
+            var shade = dark ? '#46517c' : season === 'fall' ? '#dde2e8' : '#ffffff';
+            var clouds = season === 'fall' ? [[0.05, 0.08], [0.45, 0.2], [0.8, 0.05], [0.3, 0.34]] : [[0.1, 0.12], [0.7, 0.3]];
+            clouds.forEach(function (c, n) {
+                var speed = season === 'fall' ? 0.05 + n * 0.01 : 0.09 + n * 0.03;
+                var x = x0 + Math.round((c[0] * w + tick * speed) % (w + 24)) - 20;
+                var y = y0 + Math.round(c[1] * h);
+                rect(lifeCtx, shade, x, y, 18, 4);
+                rect(lifeCtx, shade, x + 4, y - 3, 9, 3);
+                rect(lifeCtx, shade, x + 3, y + 4, 12, 1);
+            });
         }
+
+        // a distant bird or two in spring; in summer just one, now and then
+        if (!dark && (season === 'spring' || season === 'summer')) {
+            var lap = season === 'spring' ? w * 2 : w * 5;
+            (season === 'spring' ? [[0, 0], [-9, 5]] : [[0, 0]]).forEach(function (b, n) {
+                var x = x0 + Math.round((w * 0.3 + tick * 0.35) % lap) + b[0];
+                var y = y0 + Math.round(h * 0.28 + Math.sin((tick + n * 9) / 14) * 2) + b[1];
+                var lift = Math.floor((tick + n) / 4) % 2 ? -1 : 1;
+                rect(lifeCtx, '#2b3152', x, y, 1, 1);
+                [1, 2].forEach(function (d) {
+                    rect(lifeCtx, '#2b3152', x - d, y + lift * d, 1, 1);
+                    rect(lifeCtx, '#2b3152', x + d, y + lift * d, 1, 1);
+                });
+            });
+        }
+
+        // snow in winter, leaves in fall; each has its own speed so they never fall in rows
+        if (season === 'winter' || season === 'fall') {
+            var snow = season === 'winter';
+            var count = Math.round(w * h / (snow ? 170 : 420));
+            for (var i = 0; i < count; i++) {
+                var near = i % 6 === 0;
+                var size = near ? 2 : 1;
+                var wide = snow ? size : 2;
+                var speed = (near ? 0.34 : 0.14) + scatter(i, 1) * 0.12;
+                var sway = snow ? Math.sin(tick / 24 + i) * 2 : Math.sin(tick / 11 + i) * 5;
+                var fx = x0 + Math.round(scatter(i, 2) * (w - wide) + sway);
+                var fy = y0 + Math.floor(((i + scatter(i, 3)) / count * h + tick * speed) % h);
+                if (snow) {
+                    rect(lifeCtx, dark ? '#e3e9f7' : '#ffffff', fx, fy, size, size);
+                } else {
+                    // a leaf tips from flat to edge-on as it falls
+                    var flat = Math.floor((tick + i * 5) / 6) % 2;
+                    rect(lifeCtx, ['#c4532f', '#e8793f', '#d8932f', '#9c3b2e'][i % 4], fx, fy, flat ? 2 : 1, flat ? 1 : 2);
+                }
+            }
+        }
+        lifeCtx.restore();
     }
 
     function drawLife() {
         var w = life.width;
         lifeCtx.clearRect(0, 0, w, life.height);
         if (!secretMode) {
-            if (pane) drawSnow();
+            if (pane) drawWeather();
             return;
         }
 
@@ -814,7 +975,7 @@
                 var glass = Math.min(side - 26, 64);
                 if (glass > 16) {
                     pane = { x: w - Math.round(side / 2) - Math.round(glass / 2), y: 14, w: glass, h: Math.max(40, back - 36) };
-                    snowyWindow(pane.x, pane.y, pane.w, pane.h);
+                    windowView(pane.x, pane.y, pane.w, pane.h);
                 }
             }
         }
@@ -837,7 +998,15 @@
         // lights out: dim the room, though the screen keeps glowing
         if (!lampOn) {
             ctx.globalCompositeOperation = secretMode ? 'source-atop' : 'source-over';
-            rect(ctx, 'rgba(8, 10, 30, .55)', 0, 0, w, h);
+            var night = 'rgba(8, 10, 30, .55)';
+            if (pane && !secretMode) {
+                rect(ctx, night, 0, 0, w, pane.y);
+                rect(ctx, night, 0, pane.y + pane.h, w, h - pane.y - pane.h);
+                rect(ctx, night, 0, pane.y, pane.x, pane.h);
+                rect(ctx, night, pane.x + pane.w, pane.y, w - pane.x - pane.w, pane.h);
+            } else {
+                rect(ctx, night, 0, 0, w, h);
+            }
             ctx.globalCompositeOperation = 'source-over';
         }
         if (secretMode) {
@@ -864,6 +1033,16 @@
     drawCat();
     drawStudy();
     startLife();
+
+    // redraw when the hour or the season moves on while the page is open
+    var lastView = JSON.stringify(outdoors());
+    setInterval(function () {
+        var view = JSON.stringify(outdoors());
+        if (view !== lastView) {
+            lastView = view;
+            drawStudy();
+        }
+    }, 60000);
     window.addEventListener('resize', drawStudy);
     window.addEventListener('load', drawStudy);
     if (window.ResizeObserver) new ResizeObserver(drawStudy).observe(document.querySelector('.desk'));
